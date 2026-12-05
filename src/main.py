@@ -4,12 +4,22 @@ import urllib.request
 
 from memory import criar_banco, salvar_mensagem, carregar_historico
 
+import json
+import urllib.error
+import urllib.request
 
-URL = "http://localhost:11434/api/chat"
-MODEL = "llama3.2:3b"
-
+from config import MODEL, URL, SYSTEM_PROMPT
+from memory import criar_banco, salvar_mensagem, carregar_historico
 criar_banco()
-historico = carregar_historico()
+
+historico = [
+    {
+        "role": "system",
+        "content": SYSTEM_PROMPT
+    }
+]
+
+historico.extend(carregar_historico())
 
 print("IA iniciada!")
 print("Digite 'sair' para encerrar.\n")
