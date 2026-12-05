@@ -1,0 +1,72 @@
+import json
+import urllib.error
+import urllib.request
+
+from memory import criar_banco, salvar_mensagem, carregar_historico
+
+
+URL = "http://localhost:11434/api/chat"
+MODEL = "llama3.2:3b"
+
+criar_banco()
+historico = carregar_historico()
+
+print("IA iniciada!")
+print("Digite 'sair' para encerrar.\n")
+
+
+while True:
+    mensagem = input("Você: ").strip()
+
+    if mensagem.lower() == "sair":
+        print("IA: Até mais!")
+        break
+
+    if not mensagem:
+        continue
+
+    historico.append({
+        "role": "user",
+        "content": mensagem
+    })
+
+    dados = {
+        "model": MODEL,
+        "messages": historico,
+        "stream": False
+    }
+
+    requisicao = urllib.request.Request(
+        URL,
+        data=json.dumps(dados).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST"
+    )
+
+    try:
+        print("IA: pensando...")
+
+        with urllib.request.urlopen(
+            requisicao,
+            timeout=180
+        ) as resposta:
+            resultado = json.loads(
+                resposta.read().decode("utf-8")
+            )
+
+    except urllib.error.URLError as erro:
+        historico.pop()
+        print(f"\nErro ao conectar com o Ollama: {erro}\n")
+        continue
+
+    resposta_ia = resultado["message"]["content"]
+
+    historico.append({
+        "role": "assistant",
+        "content": resposta_ia
+    })
+
+    salvar_mensagem("user", mensagem)
+    salvar_mensagem("assistant", resposta_ia)
+
+    print(f"\nIA: {resposta_ia}\n")

@@ -1,0 +1,18 @@
+# Ambiente virtual
+.venv/
+
+# Cache Python
+__pycache__/
+*.pyc
+
+# Segredos
+.env
+
+# Memória local da IA
+memory.db
+*.db
+*.sqlite
+*.sqlite3
+
+# Configurações locais do VS Code
+.vscode/
