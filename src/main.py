@@ -2,14 +2,10 @@ import json
 import urllib.error
 import urllib.request
 
-from memory import criar_banco, salvar_mensagem, carregar_historico
-
-import json
-import urllib.error
-import urllib.request
-
 from config import MODEL, URL, SYSTEM_PROMPT
 from memory import criar_banco, salvar_mensagem, carregar_historico
+
+
 criar_banco()
 
 historico = [
