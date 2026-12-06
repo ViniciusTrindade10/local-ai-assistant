@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Local AI Assistant</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/style.css"
+    >
+</head>
+
+<body>
+
+    <main class="app">
+
+        <header class="header">
+            <div class="logo">
+                AI
+            </div>
+
+            <div>
+                <h1>Local AI Assistant</h1>
+
+                <p>
+                    Llama 3.2 • Local • Memória persistente
+                </p>
+            </div>
+        </header>
+
+
+        <section
+            id="chat"
+            class="chat"
+        >
+
+            <div class="message assistant">
+                <div class="avatar">
+                    AI
+                </div>
+
+                <div class="bubble">
+                    Olá! Como posso ajudar?
+                </div>
+            </div>
+
+        </section>
+
+
+        <form
+            id="chat-form"
+            class="input-area"
+        >
+
+            <input
+                id="message-input"
+                type="text"
+                placeholder="Digite sua mensagem..."
+                autocomplete="off"
+                required
+            >
+
+            <button type="submit">
+                Enviar
+            </button>
+
+        </form>
+
+    </main>
+
+
+    <script src="/static/app.js"></script>
+
+</body>
+</html>

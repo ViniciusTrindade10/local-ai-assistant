@@ -1,4 +1,8 @@
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 try:
@@ -7,9 +11,13 @@ except ImportError:
     from assistant import Assistant
 
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+FRONTEND_DIR = BASE_DIR / "frontend"
+
+
 app = FastAPI(
     title="Local AI Assistant API",
-    version="0.2.0"
+    version="0.3.0"
 )
 
 
@@ -22,6 +30,21 @@ class ChatResponse(BaseModel):
 
 
 ia = Assistant()
+
+
+# Disponibiliza CSS e JavaScript em /static.
+app.mount(
+    "/static",
+    StaticFiles(directory=FRONTEND_DIR),
+    name="static"
+)
+
+
+@app.get("/")
+def frontend():
+    return FileResponse(
+        FRONTEND_DIR / "index.html"
+    )
 
 
 @app.get("/health")
@@ -52,4 +75,4 @@ def chat(request: ChatRequest):
         raise HTTPException(
             status_code=503,
             detail=str(erro)
-        ) from erro 
+        ) from erro
