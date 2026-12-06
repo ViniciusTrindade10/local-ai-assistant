@@ -23,9 +23,40 @@ function adicionarMensagem(texto, tipo) {
     const bubble = document.createElement("div");
     bubble.classList.add("bubble");
 
-    // Usamos textContent para inserir texto,
-    // não HTML vindo da resposta.
+    // Mantém o conteúdo recebido como texto.
     bubble.textContent = texto;
+
+    mensagem.appendChild(avatar);
+    mensagem.appendChild(bubble);
+
+    chat.appendChild(mensagem);
+
+    chat.scrollTop = chat.scrollHeight;
+
+    return mensagem;
+}
+
+
+function adicionarIndicadorDigitando() {
+    const mensagem = document.createElement("div");
+
+    mensagem.classList.add(
+        "message",
+        "assistant"
+    );
+
+    const avatar = document.createElement("div");
+    avatar.classList.add("avatar");
+    avatar.textContent = "AI";
+
+    const bubble = document.createElement("div");
+
+    bubble.classList.add(
+        "bubble",
+        "typing"
+    );
+
+    bubble.textContent = "● ● ●";
 
     mensagem.appendChild(avatar);
     mensagem.appendChild(bubble);
@@ -63,7 +94,8 @@ async function enviarMensagem(mensagem) {
     });
 
     if (!resposta.ok) {
-        let detalhe = "Erro ao conversar com a IA.";
+        let detalhe =
+            "Erro ao conversar com a IA.";
 
         try {
             const erro = await resposta.json();
@@ -71,8 +103,9 @@ async function enviarMensagem(mensagem) {
             if (erro.detail) {
                 detalhe = erro.detail;
             }
+
         } catch {
-            // Mantém a mensagem padrão.
+            // Mantém a mensagem de erro padrão.
         }
 
         throw new Error(detalhe);
@@ -102,9 +135,14 @@ form.addEventListener(
 
         definirCarregando(true);
 
+        const indicador =
+            adicionarIndicadorDigitando();
+
         try {
             const resultado =
                 await enviarMensagem(mensagem);
+
+            indicador.remove();
 
             adicionarMensagem(
                 resultado.response,
@@ -112,6 +150,8 @@ form.addEventListener(
             );
 
         } catch (erro) {
+            indicador.remove();
+
             adicionarMensagem(
                 `Erro: ${erro.message}`,
                 "assistant"

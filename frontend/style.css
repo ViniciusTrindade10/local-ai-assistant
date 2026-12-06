@@ -197,6 +197,26 @@ body {
     color: white;
 }
 
+.typing {
+    color: #a78bfa;
+
+    letter-spacing: 4px;
+
+    animation:
+        typing-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes typing-pulse {
+    0%,
+    100% {
+        opacity: 0.35;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
 .input-area {
     display: flex;
     gap: 12px;
