@@ -8,7 +8,10 @@ from memory import (
     salvar_mensagem,
     carregar_historico,
     carregar_memorias,
-)   
+    salvar_memoria,
+)
+
+from memory_extractor import extrair_memoria
 
 criar_banco()
 
@@ -52,6 +55,25 @@ while True:
 
     if not mensagem:
         continue
+
+    try:
+        memoria_extraida = extrair_memoria(mensagem)
+
+        if memoria_extraida["memorizar"]:
+            salvar_memoria(
+                memoria_extraida["chave"],
+                memoria_extraida["valor"]
+            )
+
+            print(
+                f"[Memória salva: "
+                f"{memoria_extraida['chave']} = "
+                f"{memoria_extraida['valor']}]"
+            )
+
+    except Exception as erro:
+        print(f"[Aviso: memória não processada: {erro}]")
+
 
     historico.append({
         "role": "user",
