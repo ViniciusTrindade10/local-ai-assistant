@@ -71,5 +71,16 @@ def salvar_memoria(chave, valor):
             """,
             (chave, valor)
         )
-        
 
+def carregar_memorias():
+    with conectar() as conexao:
+        cursor = conexao.execute(
+            "SELECT chave, valor FROM memorias ORDER BY chave"
+        )
+
+        registros = cursor.fetchall()
+
+    return {
+        chave: valor
+        for chave, valor in registros
+    }
