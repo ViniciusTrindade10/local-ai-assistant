@@ -1,8 +1,5 @@
-import json
-import urllib.error
-import urllib.request
-
-from config import MODEL, URL, SYSTEM_PROMPT
+from config import SYSTEM_PROMPT
+from llm import conversar
 from memory import (
     criar_banco,
     salvar_mensagem,
@@ -10,11 +7,14 @@ from memory import (
     carregar_memorias,
     salvar_memoria,
 )
-
 from memory_extractor import extrair_memoria
 
+
+# Inicializa o banco de dados.
 criar_banco()
 
+
+# Carrega as memórias de longo prazo.
 memorias = carregar_memorias()
 
 memorias_texto = "\n".join(
@@ -22,6 +22,8 @@ memorias_texto = "\n".join(
     for chave, valor in memorias.items()
 )
 
+
+# Monta o contexto principal da IA.
 contexto_sistema = SYSTEM_PROMPT
 
 if memorias_texto:
@@ -33,6 +35,8 @@ Memórias de longo prazo sobre o usuário:
 Use essas memórias somente quando forem relevantes para a conversa.
 """
 
+
+# Inicia o histórico com as instruções do sistema.
 historico = [
     {
         "role": "system",
@@ -40,7 +44,10 @@ historico = [
     }
 ]
 
+
+# Adiciona somente o histórico recente.
 historico.extend(carregar_historico())
+
 
 print("IA iniciada!")
 print("Digite 'sair' para encerrar.\n")
@@ -56,6 +63,8 @@ while True:
     if not mensagem:
         continue
 
+    # Analisa se a mensagem contém algo útil
+    # para a memória de longo prazo.
     try:
         memoria_extraida = extrair_memoria(mensagem)
 
@@ -72,51 +81,45 @@ while True:
             )
 
     except Exception as erro:
-        print(f"[Aviso: memória não processada: {erro}]")
+        # Uma falha na memória não deve derrubar o chat.
+        print(
+            f"[Aviso: memória não processada: {erro}]"
+        )
 
-
+    # Coloca a nova mensagem no contexto atual.
     historico.append({
         "role": "user",
         "content": mensagem
     })
 
-    dados = {
-        "model": MODEL,
-        "messages": historico,
-        "stream": False
-    }
-
-    requisicao = urllib.request.Request(
-        URL,
-        data=json.dumps(dados).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST"
-    )
-
+    # Envia o histórico ao LLM.
     try:
         print("IA: pensando...")
 
-        with urllib.request.urlopen(
-            requisicao,
-            timeout=180
-        ) as resposta:
-            resultado = json.loads(
-                resposta.read().decode("utf-8")
-            )
+        resposta_ia = conversar(historico)
 
-    except urllib.error.URLError as erro:
+    except ConnectionError as erro:
+        # Remove a mensagem que não pôde ser processada.
         historico.pop()
-        print(f"\nErro ao conectar com o Ollama: {erro}\n")
+
+        print(f"\nErro: {erro}\n")
         continue
 
-    resposta_ia = resultado["message"]["content"]
-
+    # Adiciona a resposta à conversa atual.
     historico.append({
         "role": "assistant",
         "content": resposta_ia
     })
 
-    salvar_mensagem("user", mensagem)
-    salvar_mensagem("assistant", resposta_ia)
+    # Persiste a conversa no SQLite.
+    salvar_mensagem(
+        "user",
+        mensagem
+    )
+
+    salvar_mensagem(
+        "assistant",
+        resposta_ia
+    )
 
     print(f"\nIA: {resposta_ia}\n")
