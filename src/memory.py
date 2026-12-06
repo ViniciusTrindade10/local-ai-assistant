@@ -19,6 +19,12 @@ def criar_banco():
             )
         """)
 
+        conexao.execute("""
+            CREATE TABLE IF NOT EXISTS memorias (
+                chave TEXT PRIMARY KEY,
+                valor TEXT NOT NULL
+            )
+        """)
 
 def salvar_mensagem(role, content):
     with conectar() as conexao:
