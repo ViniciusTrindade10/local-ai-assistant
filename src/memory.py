@@ -57,3 +57,19 @@ def carregar_historico(limite=10):
         }
         for role, content in mensagens
     ]
+
+
+
+def salvar_memoria(chave, valor):
+    with conectar() as conexao:
+        conexao.execute(
+            """
+            INSERT INTO memorias (chave, valor)
+            VALUES (?, ?)
+            ON CONFLICT(chave)
+            DO UPDATE SET valor = excluded.valor
+            """,
+            (chave, valor)
+        )
+        
+
