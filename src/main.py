@@ -3,15 +3,37 @@ import urllib.error
 import urllib.request
 
 from config import MODEL, URL, SYSTEM_PROMPT
-from memory import criar_banco, salvar_mensagem, carregar_historico
-
+from memory import (
+    criar_banco,
+    salvar_mensagem,
+    carregar_historico,
+    carregar_memorias,
+)   
 
 criar_banco()
+
+memorias = carregar_memorias()
+
+memorias_texto = "\n".join(
+    f"- {chave}: {valor}"
+    for chave, valor in memorias.items()
+)
+
+contexto_sistema = SYSTEM_PROMPT
+
+if memorias_texto:
+    contexto_sistema += f"""
+
+Memórias de longo prazo sobre o usuário:
+{memorias_texto}
+
+Use essas memórias somente quando forem relevantes para a conversa.
+"""
 
 historico = [
     {
         "role": "system",
-        "content": SYSTEM_PROMPT
+        "content": contexto_sistema
     }
 ]
 
