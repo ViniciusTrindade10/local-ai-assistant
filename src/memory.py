@@ -28,16 +28,26 @@ def salvar_mensagem(role, content):
         )
 
 
-def carregar_historico():
+def carregar_historico(limite=10):
     with conectar() as conexao:
         cursor = conexao.execute(
-            "SELECT role, content FROM mensagens ORDER BY id"
+            """
+            SELECT role, content
+            FROM mensagens
+            ORDER BY id DESC
+            LIMIT ?
+            """,
+            (limite,)
         )
 
-        return [
-            {
-                "role": role,
-                "content": content
-            }
-            for role, content in cursor.fetchall()
-        ]
+        mensagens = cursor.fetchall()
+
+    mensagens.reverse()
+
+    return [
+        {
+            "role": role,
+            "content": content
+        }
+        for role, content in mensagens
+    ]
