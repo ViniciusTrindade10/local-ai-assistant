@@ -26,10 +26,14 @@ def criar_banco():
             )
         """)
 
+
 def salvar_mensagem(role, content):
     with conectar() as conexao:
         conexao.execute(
-            "INSERT INTO mensagens (role, content) VALUES (?, ?)",
+            """
+            INSERT INTO mensagens (role, content)
+            VALUES (?, ?)
+            """,
             (role, content)
         )
 
@@ -59,6 +63,12 @@ def carregar_historico(limite=10):
     ]
 
 
+def limpar_historico():
+    with conectar() as conexao:
+        conexao.execute(
+            "DELETE FROM mensagens"
+        )
+
 
 def salvar_memoria(chave, valor):
     with conectar() as conexao:
@@ -72,10 +82,15 @@ def salvar_memoria(chave, valor):
             (chave, valor)
         )
 
+
 def carregar_memorias():
     with conectar() as conexao:
         cursor = conexao.execute(
-            "SELECT chave, valor FROM memorias ORDER BY chave"
+            """
+            SELECT chave, valor
+            FROM memorias
+            ORDER BY chave
+            """
         )
 
         registros = cursor.fetchall()

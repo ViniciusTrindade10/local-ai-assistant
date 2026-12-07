@@ -56,25 +56,37 @@ body {
     display: flex;
     flex-direction: column;
 
-    background: rgba(17, 17, 20, 0.96);
+    background:
+        rgba(17, 17, 20, 0.96);
 
-    border: 1px solid var(--border);
+    border:
+        1px solid var(--border);
+
     border-radius: 22px;
 
     overflow: hidden;
 
     box-shadow:
-        0 30px 80px rgba(0, 0, 0, 0.45);
+        0 30px 80px
+        rgba(0, 0, 0, 0.45);
 }
 
 .header {
     display: flex;
     align-items: center;
-    gap: 14px;
+    justify-content: space-between;
+    gap: 18px;
 
     padding: 20px 24px;
 
-    border-bottom: 1px solid var(--border);
+    border-bottom:
+        1px solid var(--border);
+}
+
+.header-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
 }
 
 .logo {
@@ -100,7 +112,8 @@ body {
     letter-spacing: -1px;
 
     box-shadow:
-        0 8px 25px rgba(124, 58, 237, 0.35);
+        0 8px 25px
+        rgba(124, 58, 237, 0.35);
 }
 
 .header h1 {
@@ -114,6 +127,44 @@ body {
     color: var(--text-muted);
 
     font-size: 13px;
+}
+
+.new-conversation {
+    padding: 10px 14px;
+
+    background: transparent;
+
+    border:
+        1px solid var(--border);
+
+    border-radius: 10px;
+
+    color: var(--text-muted);
+
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.2s ease,
+        color 0.2s ease,
+        background 0.2s ease;
+}
+
+.new-conversation:hover {
+    color: var(--text);
+
+    border-color: #4c4c58;
+
+    background:
+        var(--surface-light);
+}
+
+.new-conversation:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .chat {
@@ -138,7 +189,9 @@ body {
 
 .message.user {
     align-self: flex-end;
-    flex-direction: row-reverse;
+
+    flex-direction:
+        row-reverse;
 }
 
 .message.assistant {
@@ -155,9 +208,12 @@ body {
 
     flex-shrink: 0;
 
-    background: var(--surface-light);
+    background:
+        var(--surface-light);
 
-    border: 1px solid var(--border);
+    border:
+        1px solid var(--border);
+
     border-radius: 10px;
 
     color: #c4b5fd;
@@ -168,6 +224,7 @@ body {
 
 .message.user .avatar {
     background: var(--accent);
+
     border-color: var(--accent);
 
     color: white;
@@ -176,23 +233,32 @@ body {
 .bubble {
     padding: 12px 15px;
 
-    background: var(--assistant-message);
+    background:
+        var(--assistant-message);
 
-    border: 1px solid var(--border);
-    border-radius: 6px 16px 16px 16px;
+    border:
+        1px solid var(--border);
+
+    border-radius:
+        6px 16px 16px 16px;
 
     line-height: 1.55;
     font-size: 15px;
 
     white-space: pre-wrap;
+
     word-break: break-word;
 }
 
 .message.user .bubble {
-    background: var(--user-message);
-    border-color: var(--user-message);
+    background:
+        var(--user-message);
 
-    border-radius: 16px 6px 16px 16px;
+    border-color:
+        var(--user-message);
+
+    border-radius:
+        16px 6px 16px 16px;
 
     color: white;
 }
@@ -203,7 +269,10 @@ body {
     letter-spacing: 4px;
 
     animation:
-        typing-pulse 1.2s ease-in-out infinite;
+        typing-pulse
+        1.2s
+        ease-in-out
+        infinite;
 }
 
 @keyframes typing-pulse {
@@ -225,7 +294,8 @@ body {
 
     background: var(--surface);
 
-    border-top: 1px solid var(--border);
+    border-top:
+        1px solid var(--border);
 }
 
 .input-area input {
@@ -235,9 +305,12 @@ body {
 
     padding: 14px 16px;
 
-    background: var(--surface-light);
+    background:
+        var(--surface-light);
 
-    border: 1px solid var(--border);
+    border:
+        1px solid var(--border);
+
     border-radius: 12px;
 
     outline: none;
@@ -255,7 +328,8 @@ body {
     border-color: var(--accent);
 
     box-shadow:
-        0 0 0 3px rgba(124, 58, 237, 0.15);
+        0 0 0 3px
+        rgba(124, 58, 237, 0.15);
 }
 
 .input-area button {
@@ -279,7 +353,8 @@ body {
 }
 
 .input-area button:hover {
-    background: var(--accent-hover);
+    background:
+        var(--accent-hover);
 }
 
 .input-area button:active {
@@ -288,6 +363,7 @@ body {
 
 .input-area button:disabled {
     opacity: 0.55;
+
     cursor: not-allowed;
 }
 
@@ -301,6 +377,7 @@ body {
 
 .chat::-webkit-scrollbar-thumb {
     background: #34343b;
+
     border-radius: 10px;
 }
 
@@ -318,11 +395,24 @@ body {
     }
 
     .header {
-        padding: 16px;
+        padding: 14px;
+
+        align-items: flex-start;
+    }
+
+    .header p {
+        display: none;
+    }
+
+    .new-conversation {
+        padding: 9px 10px;
+
+        font-size: 12px;
     }
 
     .chat {
-        padding: 20px 14px;
+        padding:
+            20px 14px;
     }
 
     .message {

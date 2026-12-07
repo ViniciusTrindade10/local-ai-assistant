@@ -24,99 +24,116 @@ MEMORY_SCHEMA = {
         "memorizar",
         "chave",
         "valor"
-    ]
+    ],
+    "additionalProperties": False
 }
 
 
 def extrair_memoria(mensagem):
     prompt = f"""
-Você é um extrator de memória para um assistente pessoal.
+Você é um sistema de extração de memória para um assistente pessoal.
 
-Sua única tarefa é analisar a mensagem do usuário e decidir
-se existe uma informação pessoal duradoura que seria útil
-lembrar em conversas futuras.
+Analise SOMENTE a mensagem fornecida.
 
-MEMORIZE quando o usuário afirmar informações pessoais como:
+Sua tarefa é identificar informações pessoais explícitas e duradouras
+sobre o usuário que possam ser úteis em conversas futuras.
+
+MEMORIZE afirmações pessoais sobre:
+
 - nome
 - idade
+- localização
 - profissão
-- curso ou área de estudo
-- preferências e favoritos
-- hobbies e interesses
-- objetivos duradouros
-- tecnologias de que gosta
-- informações pessoais úteis no futuro
+- trabalho
+- curso
+- área de estudo
+- objetivos
+- hobbies
+- interesses
+- preferências
+- coisas favoritas
 
-NÃO MEMORIZE:
-- perguntas
-- cumprimentos
-- comandos
-- pedidos temporários
-- dúvidas técnicas
-- informações que não descrevem o usuário
+Uma preferência pode ser sobre QUALQUER assunto.
 
 Exemplos:
 
-Mensagem: "Meu nome é Vinicius"
-Resultado:
-memorizar = true
-chave = "nome"
-valor = "Vinicius"
+"Meu filme favorito é Interestelar"
+→ memorizar=true
+→ chave="filme_favorito"
+→ valor="Interestelar"
 
-Mensagem: "Meu jogo favorito é Minecraft"
-Resultado:
-memorizar = true
-chave = "jogo_favorito"
-valor = "Minecraft"
+"Minha comida favorita é pizza"
+→ memorizar=true
+→ chave="comida_favorita"
+→ valor="pizza"
 
-Mensagem: "Faço Engenharia de Software"
-Resultado:
-memorizar = true
-chave = "curso"
-valor = "Engenharia de Software"
+"Meu editor favorito é VS Code"
+→ memorizar=true
+→ chave="editor_favorito"
+→ valor="VS Code"
 
-Mensagem: "Eu gosto de programar em Python"
-Resultado:
-memorizar = true
-chave = "linguagem_programacao_preferida"
-valor = "Python"
+"Meu jogo favorito é Minecraft"
+→ memorizar=true
+→ chave="jogo_favorito"
+→ valor="Minecraft"
 
-Mensagem: "Quanto é 2 + 2?"
-Resultado:
-memorizar = false
-chave = ""
-valor = ""
+"Meu nome é Vinicius"
+→ memorizar=true
+→ chave="nome"
+→ valor="Vinicius"
 
-Mensagem: "Explique árvore binária"
-Resultado:
-memorizar = false
-chave = ""
-valor = ""
+"Faço Engenharia de Software"
+→ memorizar=true
+→ chave="curso"
+→ valor="Engenharia de Software"
 
-Regras:
-- Não invente informações.
-- Extraia apenas informações explicitamente presentes na mensagem.
-- Use uma chave curta em snake_case.
-- Se nada for adequado para memória, use memorizar=false.
-- Quando memorizar=false, chave e valor devem ser strings vazias.
+NÃO MEMORIZE:
 
-A resposta deve seguir esta estrutura JSON:
+- perguntas
+- pedidos
+- comandos
+- saudações
+- dúvidas técnicas
+- informações temporárias
+- fatos gerais que não descrevem o usuário
+
+Exemplos:
+
+"Qual é meu filme favorito?"
+→ memorizar=false
+
+"Me recomende um filme"
+→ memorizar=false
+
+"Explique árvore binária"
+→ memorizar=false
+
+"Quanto é 2 + 2?"
+→ memorizar=false
+
+REGRAS:
+
+1. Não invente nenhuma informação.
+2. Extraia somente fatos explicitamente afirmados pelo usuário.
+3. Perguntas nunca devem criar memória.
+4. Use uma chave curta e descritiva em snake_case.
+5. Para favoritos, use o padrão assunto_favorito quando apropriado.
+6. Preserve o valor informado pelo usuário.
+7. Se não existir informação pessoal persistente:
+   memorizar=false
+   chave=""
+   valor=""
+
+Formato:
 
 {{
     "memorizar": true,
-    "chave": "nome_da_chave",
-    "valor": "valor_extraido"
+    "chave": "filme_favorito",
+    "valor": "Interestelar"
 }}
 
-ou, quando não houver memória:
+Mensagem do usuário:
 
-{{
-    "memorizar": false,
-    "chave": "",
-    "valor": ""
-}}
-
-Mensagem real do usuário:
 "{mensagem}"
 """
 
@@ -129,7 +146,10 @@ Mensagem real do usuário:
             }
         ],
         "stream": False,
-        "format": MEMORY_SCHEMA
+        "format": MEMORY_SCHEMA,
+        "options": {
+            "temperature": 0
+        }
     }
 
     requisicao = urllib.request.Request(
@@ -152,5 +172,9 @@ Mensagem real do usuário:
     memoria = json.loads(
         resultado["message"]["content"]
     )
+
+    if not memoria["memorizar"]:
+        memoria["chave"] = ""
+        memoria["valor"] = ""
 
     return memoria

@@ -21,17 +21,31 @@
     <main class="app">
 
         <header class="header">
-            <div class="logo">
-                AI
+
+            <div class="header-info">
+
+                <div class="logo">
+                    AI
+                </div>
+
+                <div>
+                    <h1>Local AI Assistant</h1>
+
+                    <p>
+                        Llama 3.2 • Local • Memória persistente
+                    </p>
+                </div>
+
             </div>
 
-            <div>
-                <h1>Local AI Assistant</h1>
+            <button
+                id="new-conversation"
+                class="new-conversation"
+                type="button"
+            >
+                + Nova conversa
+            </button>
 
-                <p>
-                    Llama 3.2 • Local • Memória persistente
-                </p>
-            </div>
         </header>
 
 
@@ -41,6 +55,7 @@
         >
 
             <div class="message assistant">
+
                 <div class="avatar">
                     AI
                 </div>
@@ -48,6 +63,7 @@
                 <div class="bubble">
                     Olá! Como posso ajudar?
                 </div>
+
             </div>
 
         </section>

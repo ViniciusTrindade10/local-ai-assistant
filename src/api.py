@@ -17,7 +17,7 @@ FRONTEND_DIR = BASE_DIR / "frontend"
 
 app = FastAPI(
     title="Local AI Assistant API",
-    version="0.3.0"
+    version="0.4.0"
 )
 
 
@@ -32,10 +32,11 @@ class ChatResponse(BaseModel):
 ia = Assistant()
 
 
-# Disponibiliza CSS e JavaScript em /static.
 app.mount(
     "/static",
-    StaticFiles(directory=FRONTEND_DIR),
+    StaticFiles(
+        directory=FRONTEND_DIR
+    ),
     name="static"
 )
 
@@ -54,18 +55,26 @@ def health():
     }
 
 
-@app.post("/chat", response_model=ChatResponse)
+@app.post(
+    "/chat",
+    response_model=ChatResponse
+)
 def chat(request: ChatRequest):
     mensagem = request.message.strip()
 
     if not mensagem:
         raise HTTPException(
             status_code=400,
-            detail="A mensagem não pode estar vazia."
+            detail=(
+                "A mensagem não pode "
+                "estar vazia."
+            )
         )
 
     try:
-        resposta = ia.responder(mensagem)
+        resposta = ia.responder(
+            mensagem
+        )
 
         return ChatResponse(
             response=resposta
@@ -76,3 +85,12 @@ def chat(request: ChatRequest):
             status_code=503,
             detail=str(erro)
         ) from erro
+
+
+@app.post("/conversation/new")
+def nova_conversa():
+    ia.nova_conversa()
+
+    return {
+        "status": "ok"
+    }

@@ -1,18 +1,28 @@
 const form = document.getElementById("chat-form");
 const input = document.getElementById("message-input");
 const chat = document.getElementById("chat");
-const button = form.querySelector("button");
+
+const sendButton =
+    form.querySelector("button");
+
+const newConversationButton =
+    document.getElementById(
+        "new-conversation"
+    );
 
 
 function adicionarMensagem(texto, tipo) {
-    const mensagem = document.createElement("div");
+    const mensagem =
+        document.createElement("div");
 
     mensagem.classList.add(
         "message",
         tipo
     );
 
-    const avatar = document.createElement("div");
+    const avatar =
+        document.createElement("div");
+
     avatar.classList.add("avatar");
 
     avatar.textContent =
@@ -20,36 +30,46 @@ function adicionarMensagem(texto, tipo) {
             ? "EU"
             : "AI";
 
-    const bubble = document.createElement("div");
+
+    const bubble =
+        document.createElement("div");
+
     bubble.classList.add("bubble");
 
-    // Mantém o conteúdo recebido como texto.
     bubble.textContent = texto;
+
 
     mensagem.appendChild(avatar);
     mensagem.appendChild(bubble);
 
     chat.appendChild(mensagem);
 
-    chat.scrollTop = chat.scrollHeight;
+    chat.scrollTop =
+        chat.scrollHeight;
 
     return mensagem;
 }
 
 
 function adicionarIndicadorDigitando() {
-    const mensagem = document.createElement("div");
+    const mensagem =
+        document.createElement("div");
 
     mensagem.classList.add(
         "message",
         "assistant"
     );
 
-    const avatar = document.createElement("div");
+
+    const avatar =
+        document.createElement("div");
+
     avatar.classList.add("avatar");
     avatar.textContent = "AI";
 
-    const bubble = document.createElement("div");
+
+    const bubble =
+        document.createElement("div");
 
     bubble.classList.add(
         "bubble",
@@ -58,12 +78,14 @@ function adicionarIndicadorDigitando() {
 
     bubble.textContent = "● ● ●";
 
+
     mensagem.appendChild(avatar);
     mensagem.appendChild(bubble);
 
     chat.appendChild(mensagem);
 
-    chat.scrollTop = chat.scrollHeight;
+    chat.scrollTop =
+        chat.scrollHeight;
 
     return mensagem;
 }
@@ -71,9 +93,14 @@ function adicionarIndicadorDigitando() {
 
 function definirCarregando(carregando) {
     input.disabled = carregando;
-    button.disabled = carregando;
 
-    button.textContent =
+    sendButton.disabled =
+        carregando;
+
+    newConversationButton.disabled =
+        carregando;
+
+    sendButton.textContent =
         carregando
             ? "Pensando..."
             : "Enviar";
@@ -81,31 +108,36 @@ function definirCarregando(carregando) {
 
 
 async function enviarMensagem(mensagem) {
-    const resposta = await fetch("/chat", {
-        method: "POST",
+    const resposta = await fetch(
+        "/chat",
+        {
+            method: "POST",
 
-        headers: {
-            "Content-Type": "application/json"
-        },
+            headers: {
+                "Content-Type":
+                    "application/json"
+            },
 
-        body: JSON.stringify({
-            message: mensagem
-        })
-    });
+            body: JSON.stringify({
+                message: mensagem
+            })
+        }
+    );
 
     if (!resposta.ok) {
         let detalhe =
             "Erro ao conversar com a IA.";
 
         try {
-            const erro = await resposta.json();
+            const erro =
+                await resposta.json();
 
             if (erro.detail) {
                 detalhe = erro.detail;
             }
 
         } catch {
-            // Mantém a mensagem de erro padrão.
+            // Mantém o erro padrão.
         }
 
         throw new Error(detalhe);
@@ -115,12 +147,41 @@ async function enviarMensagem(mensagem) {
 }
 
 
+async function iniciarNovaConversa() {
+    const resposta = await fetch(
+        "/conversation/new",
+        {
+            method: "POST"
+        }
+    );
+
+    if (!resposta.ok) {
+        throw new Error(
+            "Não foi possível iniciar uma nova conversa."
+        );
+    }
+
+    return resposta.json();
+}
+
+
+function limparChatVisual() {
+    chat.innerHTML = "";
+
+    adicionarMensagem(
+        "Nova conversa iniciada. Suas memórias permanentes foram mantidas.",
+        "assistant"
+    );
+}
+
+
 form.addEventListener(
     "submit",
     async (event) => {
         event.preventDefault();
 
-        const mensagem = input.value.trim();
+        const mensagem =
+            input.value.trim();
 
         if (!mensagem) {
             return;
@@ -140,7 +201,9 @@ form.addEventListener(
 
         try {
             const resultado =
-                await enviarMensagem(mensagem);
+                await enviarMensagem(
+                    mensagem
+                );
 
             indicador.remove();
 
@@ -152,6 +215,31 @@ form.addEventListener(
         } catch (erro) {
             indicador.remove();
 
+            adicionarMensagem(
+                `Erro: ${erro.message}`,
+                "assistant"
+            );
+
+        } finally {
+            definirCarregando(false);
+
+            input.focus();
+        }
+    }
+);
+
+
+newConversationButton.addEventListener(
+    "click",
+    async () => {
+        definirCarregando(true);
+
+        try {
+            await iniciarNovaConversa();
+
+            limparChatVisual();
+
+        } catch (erro) {
             adicionarMensagem(
                 `Erro: ${erro.message}`,
                 "assistant"
